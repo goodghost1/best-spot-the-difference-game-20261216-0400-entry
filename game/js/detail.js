@@ -1,0 +1,204 @@
+// Glasshouse backdrop + ambient detail. Everything here is seeded per wing
+// and drawn identically into both pictures, so density never fakes a change:
+// arched panes, moon, hanging vines, fireflies, floor tiles, motif dressing.
+import { scatter } from './rng.js';
+import { circle, drawGear, ring } from './props.js';
+
+export const PANEL_W = 560;
+export const PANEL_H = 500;
+
+function skyGradient(c, scene) {
+  const g = c.createLinearGradient(0, 0, 0, PANEL_H);
+  g.addColorStop(0, scene.sky[0]); g.addColorStop(0.62, scene.sky[1]);
+  g.addColorStop(1, scene.ground);
+  c.fillStyle = g; c.fillRect(0, 0, PANEL_W, PANEL_H);
+}
+function glassArches(c, scene) {
+  c.strokeStyle = 'rgba(220,240,220,.20)'; c.lineWidth = 3;
+  for (let i = 0; i < 4; i++) {
+    const x = 36 + i * 164;
+    c.beginPath(); c.moveTo(x, PANEL_H);
+    c.lineTo(x, 190); c.quadraticCurveTo(x, 40, x + 82, 40);
+    c.quadraticCurveTo(x + 164, 40, x + 164, 190); c.lineTo(x + 164, PANEL_H);
+    c.stroke();
+  }
+  c.strokeStyle = 'rgba(220,240,220,.12)'; c.lineWidth = 2;
+  for (const y of [120, 210, 300, 390]) {
+    c.beginPath(); c.moveTo(0, y); c.lineTo(PANEL_W, y); c.stroke();
+  }
+  // brass ribs and rivets
+  c.fillStyle = 'rgba(232,184,75,.5)';
+  for (let i = 0; i < 4; i++) for (const y of [120, 210, 300, 390])
+    circle(c, 36 + i * 164, y, 3, 'rgba(232,184,75,.55)');
+  ring(c, PANEL_W / 2, 74, 30, 'rgba(232,184,75,.35)', 3);
+  drawGear(c, PANEL_W / 2, 74, 0.8, 'rgba(176,138,62,.4)', 9, 0.2);
+  void scene;
+}
+function moonAndStars(c, scene) {
+  circle(c, 492, 58, 26, 'rgba(255,233,168,.16)');
+  scatter(scene.seed + 5, 46, (rnd) => {
+    const x = rnd() * PANEL_W, y = rnd() * 230, r = 0.8 + rnd() * 1.7;
+    circle(c, x, y, r, `rgba(255,246,214,${0.35 + rnd() * 0.55})`);
+  });
+}
+function vinesAndLeaves(c, scene) {
+  scatter(scene.seed + 11, 15, (rnd) => {
+    const x = 18 + rnd() * (PANEL_W - 36), len = 46 + rnd() * 110;
+    c.strokeStyle = 'rgba(46,125,79,.75)'; c.lineWidth = 2.4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, 0);
+    c.quadraticCurveTo(x + (rnd() * 26 - 13), len / 2, x + (rnd() * 20 - 10), len);
+    c.stroke();
+    for (let j = 1; j <= 4; j++) {
+      const t = j / 4, lx = x + Math.sin(t * 5 + x) * 7, ly = len * t;
+      c.beginPath(); c.ellipse(lx + (j % 2 ? 8 : -8), ly, 8, 3.6, j % 2 ? 0.6 : -0.6, 0, Math.PI * 2);
+      c.fillStyle = j % 2 ? 'rgba(63,158,99,.8)' : 'rgba(46,125,79,.8)'; c.fill();
+    }
+  });
+  // leafy silhouettes along the floor line
+  scatter(scene.seed + 23, 34, (rnd) => {
+    const x = rnd() * PANEL_W, h = 22 + rnd() * 52;
+    c.beginPath(); c.ellipse(x, PANEL_H - h / 2, 7 + rnd() * 9, h / 2, (rnd() - 0.5) * 0.7, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(18,52,34,.55)'; c.fill();
+  });
+}
+function floorTiles(c, scene) {
+  c.fillStyle = 'rgba(0,0,0,.20)'; c.fillRect(0, PANEL_H - 58, PANEL_W, 58);
+  c.strokeStyle = 'rgba(246,236,212,.14)'; c.lineWidth = 2;
+  for (let i = 0; i <= 8; i++) {
+    c.beginPath(); c.moveTo(i * 70 - 30, PANEL_H); c.lineTo(i * 70 + 26, PANEL_H - 58); c.stroke();
+  }
+  c.beginPath(); c.moveTo(0, PANEL_H - 58); c.lineTo(PANEL_W, PANEL_H - 58); c.stroke();
+  c.beginPath(); c.moveTo(0, PANEL_H - 28); c.lineTo(PANEL_W, PANEL_H - 28); c.stroke();
+  void scene;
+}
+function fireflies(c, scene, t) {
+  scatter(scene.seed + 37, 26, (rnd, i) => {
+    const bx = rnd() * PANEL_W, by = 60 + rnd() * 380;
+    const x = bx + Math.sin(t * 0.7 + i * 1.7) * 7;
+    const y = by + Math.cos(t * 0.55 + i * 2.3) * 6;
+    const glow = 0.35 + 0.3 * Math.sin(t * 2 + i * 2.9);
+    circle(c, x, y, 5.5, `rgba(183,242,109,${glow * 0.35})`);
+    circle(c, x, y, 1.9, `rgba(224,255,170,${0.55 + glow})`);
+  });
+}
+function motifDressing(c, scene) {
+  c.save();
+  const m = scene.motif;
+  if (m === 'pond' || m === 'grotto') {
+    c.fillStyle = 'rgba(80,180,220,.20)';
+    c.beginPath(); c.ellipse(PANEL_W / 2, 428, 300, 66, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(180,230,255,.35)'; c.lineWidth = 2;
+    for (const [rx, ry] of [[210, 40], [150, 28], [92, 17]]) {
+      c.beginPath(); c.ellipse(PANEL_W / 2, 428, rx, ry, 0, 0.15, Math.PI - 0.15); c.stroke();
+    }
+  } else if (m === 'maze') {
+    c.fillStyle = 'rgba(16,58,34,.88)';
+    for (const [x, y, w, h] of [[0, 238, 190, 44], [370, 238, 190, 44], [150, 368, 260, 40], [0, 96, 120, 36], [440, 96, 120, 36]]) {
+      c.beginPath(); c.roundRect(x, y, w, h, 18); c.fill();
+    }
+    scatter(scene.seed + 41, 40, (rnd) => {
+      circle(c, rnd() * PANEL_W, 100 + rnd() * 300, 2.6, 'rgba(255,143,171,.5)');
+    });
+  } else if (m === 'library' || m === 'cellar') {
+    for (const y of [196, 296, 396]) {
+      c.fillStyle = 'rgba(90,60,32,.85)'; c.fillRect(18, y, PANEL_W - 36, 10);
+      scatter(scene.seed + y, 26, (rnd) => {
+        const x = 28 + rnd() * (PANEL_W - 70), h = 34 + rnd() * 26;
+        const cols = ['#9d0208', '#4361ee', '#2a9d8f', '#e9c46a', '#5a189a', '#ef8354'];
+        c.fillStyle = cols[Math.floor(rnd() * cols.length)] + 'cc';
+        c.fillRect(x, y - h, 12 + rnd() * 8, h);
+      });
+    }
+  } else if (m === 'tower' || m === 'finale') {
+    drawGear(c, 70, 76, 1.7, 'rgba(176,138,62,.30)', 10, 0.15);
+    drawGear(c, 500, 420, 1.5, 'rgba(176,138,62,.26)', 9, 0.5);
+    drawGear(c, 496, 70, 1.15, 'rgba(232,184,75,.30)', 8, 0.9);
+    c.strokeStyle = 'rgba(232,184,75,.30)'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(70, 76); c.lineTo(280, 74); c.lineTo(496, 70); c.stroke();
+  } else if (m === 'aviary') {
+    c.strokeStyle = 'rgba(120,84,44,.9)'; c.lineWidth = 7; c.lineCap = 'round';
+    for (const [x1, y, x2] of [[20, 196, 300], [260, 252, 540], [40, 372, 330], [300, 408, 540]]) {
+      c.beginPath(); c.moveTo(x1, y); c.quadraticCurveTo((x1 + x2) / 2, y + 16, x2, y - 6); c.stroke();
+    }
+  } else if (m === 'pavilion') {
+    c.fillStyle = 'rgba(70,44,24,.9)';
+    c.fillRect(60, 388, 440, 14); c.fillRect(92, 402, 16, 66); c.fillRect(452, 402, 16, 66);
+    c.fillStyle = 'rgba(246,236,212,.16)'; c.fillRect(60, 376, 440, 12);
+    for (const x of [70, 490]) { c.fillStyle = 'rgba(90,60,32,.8)'; c.fillRect(x, 60, 14, 330); }
+  } else if (m === 'terrace') {
+    c.strokeStyle = 'rgba(232,184,75,.55)'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(0, 404); c.lineTo(PANEL_W, 404); c.stroke();
+    c.lineWidth = 3;
+    for (let x = 24; x < PANEL_W; x += 42) {
+      c.beginPath(); c.moveTo(x, 404); c.lineTo(x, 468); c.stroke();
+      circle(c, x, 398, 4, 'rgba(232,184,75,.7)');
+    }
+  } else if (m === 'dome') {
+    const g = c.createRadialGradient(280, 92, 8, 280, 92, 190);
+    g.addColorStop(0, 'rgba(255,214,120,.55)'); g.addColorStop(1, 'rgba(255,214,120,0)');
+    circle(c, 280, 92, 190, g);
+    circle(c, 280, 92, 34, 'rgba(255,233,168,.9)');
+  } else if (m === 'vault') {
+    scatter(scene.seed + 53, 22, (rnd) => {
+      const x = rnd() * PANEL_W, y = 40 + rnd() * 180;
+      circle(c, x, y, 3 + rnd() * 4, 'rgba(255,143,171,.35)');
+    });
+  }
+  c.restore();
+}
+function stringLights(c, scene) {
+  // Two swags of festoon bulbs, seeded colours, identical in both pictures.
+  const cols = ['#ffd166', '#ff8fab', '#7fe0c3', '#8ecae6', '#ffb703'];
+  for (const [y0, sag] of [[52, 44], [96, 36]]) {
+    c.strokeStyle = 'rgba(20,16,8,.65)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-6, y0);
+    c.quadraticCurveTo(PANEL_W / 2, y0 + sag * 2, PANEL_W + 6, y0); c.stroke();
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12, x = -6 + t * (PANEL_W + 12);
+      const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0;
+      const col = cols[(i + scene.index) % cols.length];
+      circle(c, x, y + 9, 9, col + '33');
+      circle(c, x, y + 9, 4.2, col);
+      circle(c, x - 1.4, y + 7.4, 1.4, 'rgba(255,255,255,.85)');
+    }
+  }
+}
+function planterRow(c, scene) {
+  // A seeded flower bed along the floor so no wing floats in empty space.
+  c.fillStyle = 'rgba(70,44,24,.92)';
+  c.beginPath(); c.roundRect(10, PANEL_H - 34, PANEL_W - 20, 26, 8); c.fill();
+  c.fillStyle = 'rgba(40,26,14,.95)'; c.fillRect(10, PANEL_H - 34, PANEL_W - 20, 7);
+  const cols = ['#ff8fab', '#ffd166', '#c77dff', '#ffffff', '#ef8354', '#7fe0c3'];
+  scatter(scene.seed + 67, 30, (rnd, i) => {
+    const x = 24 + rnd() * (PANEL_W - 48), y = PANEL_H - 38 - rnd() * 14;
+    c.strokeStyle = 'rgba(63,158,99,.9)'; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(x, PANEL_H - 30); c.lineTo(x, y + 4); c.stroke();
+    const col = cols[Math.floor(rnd() * cols.length)];
+    for (let p = 0; p < 5; p++) {
+      const a = (p / 5) * Math.PI * 2;
+      circle(c, x + Math.cos(a) * 4.6, y + Math.sin(a) * 4.6, 3.6, col);
+    }
+    circle(c, x, y, 2.6, '#ffe9a8');
+    void i;
+  });
+  scatter(scene.seed + 71, 36, (rnd) => {
+    const x = 16 + rnd() * (PANEL_W - 32);
+    c.beginPath(); c.ellipse(x, PANEL_H - 40 - rnd() * 10, 8, 3.6, (rnd() - 0.5), 0, Math.PI * 2);
+    c.fillStyle = 'rgba(46,125,79,.85)'; c.fill();
+  });
+}
+export function drawBackdrop(c, scene, t) {
+  skyGradient(c, scene);
+  moonAndStars(c, scene);
+  motifDressing(c, scene);
+  glassArches(c, scene);
+  stringLights(c, scene);
+  vinesAndLeaves(c, scene);
+  floorTiles(c, scene);
+  planterRow(c, scene);
+  fireflies(c, scene, t);
+  // vignette
+  const v = c.createRadialGradient(280, 250, 190, 280, 250, 430);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.34)');
+  c.fillStyle = v; c.fillRect(0, 0, PANEL_W, PANEL_H);
+}
