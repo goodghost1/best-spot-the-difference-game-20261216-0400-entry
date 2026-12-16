@@ -2,7 +2,7 @@
 // and drawn identically into both pictures, so density never fakes a change:
 // arched panes, moon, hanging vines, fireflies, floor tiles, motif dressing.
 import { scatter } from './rng.js';
-import { circle, drawGear, ring } from './props.js';
+import { circle, drawGear, drawLantern, ring } from './props.js';
 
 export const PANEL_W = 560;
 export const PANEL_H = 500;
@@ -187,12 +187,90 @@ function planterRow(c, scene) {
     c.fillStyle = 'rgba(46,125,79,.85)'; c.fill();
   });
 }
+function midground(c, scene, t) {
+  // Dense middle storey, identical in both pictures: trellis lattice, a
+  // hedge row with roses, hanging lanterns, a brass gear train, topiary
+  // cones, mushroom clusters, butterflies and a stone path. This is the
+  // zone the first screenshots left empty; now every band carries a system.
+  c.save();
+  c.strokeStyle = 'rgba(176,138,62,.16)'; c.lineWidth = 2;
+  for (let x = -PANEL_H; x < PANEL_W; x += 46) {
+    c.beginPath(); c.moveTo(x, 150); c.lineTo(x + 190, 340); c.stroke();
+    c.beginPath(); c.moveTo(x + 190, 150); c.lineTo(x, 340); c.stroke();
+  }
+  // hedge row across the middle with seeded roses and leaf speckle
+  for (let x = -10; x < PANEL_W + 20; x += 34) {
+    const r = 30 + ((x * 37 + scene.seed) % 17);
+    circle(c, x, 322 + ((x * 13) % 9), r, 'rgba(20,64,38,.62)');
+    circle(c, x - 8, 308 + ((x * 7) % 8), r * 0.62, 'rgba(31,92,52,.55)');
+  }
+  scatter(scene.seed + 83, 64, (rnd) => {
+    const x = rnd() * PANEL_W, y = 292 + rnd() * 58;
+    circle(c, x, y, 2.4 + rnd() * 2.4, ['rgba(255,143,171,.75)','rgba(255,209,102,.75)','rgba(199,125,255,.7)'][Math.floor(rnd()*3)]);
+  });
+  scatter(scene.seed + 89, 90, (rnd) => {
+    c.beginPath(); c.ellipse(rnd() * PANEL_W, 288 + rnd() * 66, 6 + rnd() * 6, 3, rnd() * 3, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(63,158,99,.5)'; c.fill();
+  });
+  // hanging lanterns on chains, three across the upper middle
+  for (const [x, y, col] of [[92, 196, '#ffd166'], [280, 176, '#ff8fab'], [468, 196, '#7fe0c3']]) {
+    c.strokeStyle = 'rgba(90,67,34,.8)'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(x, 96); c.lineTo(x, y - 34); c.stroke();
+    drawLantern(c, x, y, 0.92, col, true);
+  }
+  // brass gear train running behind the hedge, teeth meshing
+  let gx = 44;
+  for (let i = 0; i < 7; i++) {
+    const s = i % 2 ? 1.05 : 1.45;
+    drawGear(c, gx, 262 + (i % 2) * 16, s, 'rgba(176,138,62,.42)', 9, i * 0.35 + scene.index);
+    gx += i % 2 ? 66 : 84;
+  }
+  c.strokeStyle = 'rgba(176,138,62,.35)'; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(20, 262); c.lineTo(PANEL_W - 20, 270); c.stroke();
+  // topiary cones in brass pots flanking the scene
+  for (const x of [34, PANEL_W - 34]) {
+    c.fillStyle = 'rgba(122,90,40,.95)';
+    c.beginPath(); c.moveTo(x - 17, 448); c.lineTo(x + 17, 448); c.lineTo(x + 12, 474); c.lineTo(x - 12, 474); c.closePath(); c.fill();
+    for (let i = 0; i < 4; i++)
+      circle(c, x, 428 - i * 30, 26 - i * 5, i % 2 ? 'rgba(31,92,52,.9)' : 'rgba(24,74,42,.92)');
+    circle(c, x, 322, 7, 'rgba(255,209,102,.9)');
+  }
+  // mushroom clusters and stones along the path
+  scatter(scene.seed + 97, 16, (rnd) => {
+    const x = 30 + rnd() * (PANEL_W - 60), y = 430 + rnd() * 26, s = 0.5 + rnd() * 0.7;
+    c.fillStyle = 'rgba(246,236,212,.85)'; c.fillRect(x - 3 * s, y, 6 * s, 12 * s);
+    c.beginPath(); c.ellipse(x, y, 13 * s, 8 * s, 0, Math.PI, 0); c.fillStyle = 'rgba(157,78,221,.75)'; c.fill();
+    circle(c, x - 4 * s, y - 4 * s, 2 * s, 'rgba(255,255,255,.8)');
+  });
+  for (let i = 0; i < 6; i++) {
+    const y = 392 + i * 17, w = 44 + i * 15;
+    c.beginPath(); c.ellipse(PANEL_W / 2 + (i % 2 ? 9 : -9), y, w, 9, 0, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(214,205,178,.20)'; c.fill();
+    c.strokeStyle = 'rgba(246,236,212,.22)'; c.lineWidth = 1.6; c.stroke();
+  }
+  // butterflies drifting through the middle band (same phase both pictures)
+  scatter(scene.seed + 101, 9, (rnd, i) => {
+    const bx = 40 + rnd() * (PANEL_W - 80), by = 200 + rnd() * 150;
+    const x = bx + Math.sin(t * 0.9 + i * 2.1) * 10, y = by + Math.cos(t * 1.2 + i * 1.6) * 7;
+    const flap = 0.55 + Math.abs(Math.sin(t * 7 + i)) * 0.6;
+    const col = ['rgba(255,143,171,.9)','rgba(142,202,230,.9)','rgba(255,209,102,.9)'][i % 3];
+    for (const dir of [-1, 1]) {
+      c.beginPath(); c.ellipse(x + dir * 7 * flap, y - 2, 8 * flap, 5, dir * -0.5, 0, Math.PI * 2);
+      c.fillStyle = col; c.fill();
+      c.beginPath(); c.ellipse(x + dir * 6 * flap, y + 4, 6 * flap, 4, dir * 0.5, 0, Math.PI * 2); c.fill();
+    }
+    c.strokeStyle = 'rgba(20,16,8,.9)'; c.lineWidth = 2.4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x, y + 7); c.stroke();
+  });
+  c.restore();
+}
 export function drawBackdrop(c, scene, t) {
   skyGradient(c, scene);
   moonAndStars(c, scene);
   motifDressing(c, scene);
   glassArches(c, scene);
   stringLights(c, scene);
+  midground(c, scene, t);
   vinesAndLeaves(c, scene);
   floorTiles(c, scene);
   planterRow(c, scene);

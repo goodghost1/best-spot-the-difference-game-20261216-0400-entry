@@ -24,7 +24,7 @@ export function applyShot(g, shot) {
     // Finale wing, BLITZ, 7/10 found, REMAINING 3, hint ring live.
     stage(g, 11, 1, [0, 1, 2, 3, 4, 5, 6], {
       timeLeft: 47, hintsLeft: 1, hintDiff: 7, hintTimer: 4,
-      message: 'Mushroom turned gold. +360 \u00b7 COMBO x1.4 \u2014 3 to go. Pip is caught.',
+      message: 'Mushroom turned gold. +410 \u00b7 PAWPRINT TELL +50 \u00b7 COMBO x1.4 \u2014 3 to go.',
     });
   } else if (shot === 'maze') {
     // Rose Maze, HARDCORE, 5/10 found, clock pressure visible.
@@ -33,9 +33,10 @@ export function applyShot(g, shot) {
       message: 'Violet rose bloomed bigger. +450 \u00b7 COMBO x1.5 \u2014 5 to go.',
     });
   } else if (shot === 'casebook') {
-    stage(g, 8, 1, [0, 1, 3, 5, 6, 8], { timeLeft: 64, overlay: 'casebook' });
-    g.stars[0] = 3; g.stars[1] = 2; g.stars[2] = 3; g.stars[3] = 3;
-    g.stars[4] = 2; g.stars[5] = 3; g.stars[6] = 2; g.stars[7] = 3;
+    // Densest end state: garden true, every note read, 36/36 stars, 120/120.
+    stage(g, 11, 1, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], { timeLeft: 41, overlay: 'casebook' });
+    for (let i = 0; i < 12; i++) { g.stars[i] = 3; g.notes.add(i); }
+    g.phase = 'done'; g.wrong = 0; g.clicks = 120;
   } else if (shot === 'clear') {
     // Wing true again: 10/10 ringed, stars and time bonus in the message.
     stage(g, 3, 1, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], { timeLeft: 41 });

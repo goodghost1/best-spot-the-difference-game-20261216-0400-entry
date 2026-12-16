@@ -1,4 +1,4 @@
-# CLOCKWORK GARDEN — 120 differences in 12 glasshouse wings, 3 modes, combo doubles your score, one brass cat lies
+# CLOCKWORK GARDEN — 120 differences, 12 glasshouse wings, 3 pawprint tells a wing, combo x2.0, 1 lying brass cat
 
 [![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/goodghost1/best-spot-the-difference-game-20261216-0400-entry/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
@@ -20,7 +20,10 @@ click; HARDCORE gives 90 seconds, triple score, no hints and -10s a mistake.
 Finds chained inside the 8-second combo window raise a multiplier up to
 **COMBO x2.0**, hints swing the keeper's lantern toward a hiding change for
 -150, leftover time pays 5 a second (times the mode multiplier), and
-accuracy is tracked live. Clearing a wing earns up to 3 stars (**36 in all**)
+accuracy is tracked live. Pip also leaves a tell: a glowing brass
+**pawprint stamped beside 3 of his 10 changes in every wing** (AFTER picture
+only, 36 tells in all) — ring a pawprint tell for a +50 bonus and the print
+turns green, while the PAW TELLS counter tracks how many he has given away. Clearing a wing earns up to 3 stars (**36 in all**)
 and unlocks one of **12 keeper's notes** in the casebook (G). Your best score
 is kept between visits. Every wing is dressed with a seeded ambient layer —
 glass arches, festoon lights, vines, fireflies, a flower bed — identical in

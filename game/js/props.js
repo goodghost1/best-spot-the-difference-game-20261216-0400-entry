@@ -56,6 +56,14 @@ export function drawLantern(c, x, y, s, col, lit = true) {
   if (lit) ellipse(c, x, y + 2 * s, 4 * s, 7 * s, 0, '#fff3cf');
   c.fillStyle = '#7a5a28'; c.fillRect(x - 8 * s, y + 14 * s, 16 * s, 4 * s);
 }
+export function drawPaw(c, x, y, s, col, rot = -0.5) {
+  // Pip's brass pawprint tell: a pad and four toes, stamped beside a change.
+  c.save(); c.translate(x, y); c.rotate(rot);
+  ellipse(c, 0, 3 * s, 7.5 * s, 6 * s, 0, col);
+  for (const [dx, dy, r] of [[-9, -4, 3.2], [-3.2, -7.5, 3.6], [3.2, -7.5, 3.6], [9, -4, 3.2]])
+    circle(c, dx * s, dy * s, r * s, col);
+  c.restore();
+}
 export function drawBrassCat(c, x, y, s, col, mood = 'smug') {
   // Pip, the brass cat automaton who rewinds the garden and lies about it.
   ellipse(c, x, y + 16 * s, 20 * s, 13 * s, 0, col);               // body

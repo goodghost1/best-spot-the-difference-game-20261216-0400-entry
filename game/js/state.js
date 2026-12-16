@@ -11,6 +11,14 @@ export const MODES = [
     blurb: '90 seconds, triple score, no hints, wrong click -10s.' },
 ];
 export const COMBO_WINDOW = 8;
+// Pip's pawprint tells: in every wing he carelessly stamps a brass pawprint
+// beside 3 of his 10 changes (AFTER picture only). Ringing a tell pays a
+// +50 bonus and the print turns green; the PAW TELLS counter tracks them.
+export const PAWS_PER_WING = 3;
+export const pawTells = (scene) =>
+  [2, 5, 8].map((o) => (scene.index * 7 + o) % scene.diffs.length);
+export const pawsLeft = (g) =>
+  pawTells(sceneOf(g)).filter((id) => !g.found.has(id)).length;
 
 export function newGame(modeIndex = 1) {
   return {
@@ -59,10 +67,11 @@ export function clickAt(g, x, y) {
     g.combo = g.comboTimer > 0 ? g.combo + 1 : 1;
     g.maxCombo = Math.max(g.maxCombo, g.combo);
     g.comboTimer = COMBO_WINDOW;
-    const gained = Math.round(100 * modeOf(g).mult * comboMult(g));
+    const tell = pawTells(sceneOf(g)).includes(d.id);
+    const gained = Math.round(100 * modeOf(g).mult * comboMult(g)) + (tell ? 50 : 0);
     g.score += gained;
     if (g.hintDiff === d.id) { g.hintDiff = null; g.hintTimer = 0; }
-    g.message = `${d.label}. +${gained}${g.combo > 1 ? ` \u00b7 COMBO x${comboMult(g).toFixed(1)}` : ''} \u2014 ${remaining(g)} to go.`;
+    g.message = `${d.label}. +${gained}${tell ? ' \u00b7 PAWPRINT TELL +50' : ''}${g.combo > 1 ? ` \u00b7 COMBO x${comboMult(g).toFixed(1)}` : ''} \u2014 ${remaining(g)} to go.`;
     g.flash = { x: d.x, y: d.y, t: 0, good: true };
     if (remaining(g) === 0) clearScene(g);
     return { type: 'find', diff: d, gained };

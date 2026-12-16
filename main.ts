@@ -1,5 +1,6 @@
 // CLOCKWORK GARDEN entrypoint: a midnight botanical glasshouse spot-the-difference game with
-// twelve scenes, one hundred twenty planted differences, three modes and a casebook of tells.
+// twelve scenes, one hundred twenty planted differences, three brass pawprint tells stamped
+// beside changes in every wing, three modes, a combo that doubles, and a casebook of notes.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and

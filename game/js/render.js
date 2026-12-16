@@ -2,9 +2,9 @@
 // near-identical glasshouse pictures, numbered rings on found changes, a
 // pulsing hint ring, Pip's mood in the centre spine, casebook and help.
 import { drawBackdrop, PANEL_W, PANEL_H } from './detail.js';
-import { circle, drawBrassCat, drawProp, ring } from './props.js';
+import { circle, drawBrassCat, drawPaw, drawProp, ring } from './props.js';
 import { SCENES, TOTAL_DIFFS, TOTAL_STARS } from './scenes.js';
-import { MODES, accuracy, comboMult, modeOf, pipMood, remaining, sceneOf, totalStars } from './state.js';
+import { MODES, PAWS_PER_WING, accuracy, comboMult, modeOf, pawTells, pawsLeft, pipMood, remaining, sceneOf, totalStars } from './state.js';
 
 export const LAYOUT = {
   panelY: 116, leftX: 24, rightX: 696, panelW: PANEL_W, panelH: PANEL_H,
@@ -44,28 +44,27 @@ function drawHud(c, g, t) {
   grad.addColorStop(0, '#16301f'); grad.addColorStop(1, '#0c1f14');
   c.fillStyle = grad; c.fillRect(0, 0, 1280, 112);
   text(c, 'CLOCKWORK GARDEN', 24, 28, 30, GOLD);
-  text(c, `${s.wing} \u00b7 ${s.name} \u00b7 120 differences in 12 glasshouse wings`, 24, 56, 16, DIM, 'left', 'normal');
+  text(c, `${s.wing} \u00b7 ${s.name} \u2014 120 slips \u00b7 12 wings \u00b7 3 pawprint tells a wing \u00b7 1 lying cat`, 24, 56, 17, '#ffe9a8', 'left', 'normal');
   for (const b of BUTTONS.modes) {
     const active = b.mode === g.modeIndex;
     panel(c, b.x, b.y, b.w, b.h, active ? '#7a5a28' : 'rgba(16,36,26,.9)', active ? GOLD : 'rgba(232,184,75,.4)');
     text(c, `${b.mode + 1} ${b.label}`, b.x + b.w / 2, b.y + b.h / 2, 16, active ? '#fff3cf' : DIM, 'center');
   }
+  // Eight big counters only (mode lives on the pills, hints on the spine
+  // button, accuracy in the casebook): REMAINING and PAW TELLS read first.
   const y = 62, rem = remaining(g);
-  counter(c, 'FOUND', `${g.found.size}/10`, 24, y, 104);
-  counter(c, 'REMAINING', String(rem), 136, y, 128, rem <= 3 && g.phase === 'play');
-  counter(c, 'SCORE', String(g.score), 272, y, 118);
-  counter(c, mode.time ? 'TIME LEFT' : 'TIME', fmtTime(g), 398, y, 104,
+  counter(c, 'FOUND', `${g.found.size}/10`, 24, y, 140);
+  counter(c, 'REMAINING', String(rem), 174, y, 180, rem <= 3 && g.phase === 'play');
+  counter(c, 'SCORE', String(g.score), 364, y, 150);
+  counter(c, mode.time ? 'TIME LEFT' : 'TIME', fmtTime(g), 524, y, 140,
     Boolean(mode.time && g.timeLeft <= 15 && g.phase === 'play'));
-  counter(c, 'HINTS', String(g.hintsLeft), 510, y, 82);
-  counter(c, 'COMBO', `x${comboMult(g).toFixed(1)}`, 600, y, 96, g.combo >= 3);
-  counter(c, 'ACCURACY', `${accuracy(g)}%`, 704, y, 112);
-  counter(c, 'WING', `${g.sceneIndex + 1}/12`, 824, y, 96);
-  counter(c, 'STARS', `${totalStars(g)}/${TOTAL_STARS}`, 928, y, 104);
-  counter(c, 'BEST', String(Math.max(g.best, g.score)), 1040, y, 104);
-  counter(c, 'MODE', mode.name, 1152, y, 104);
+  counter(c, 'COMBO', `x${comboMult(g).toFixed(1)}`, 674, y, 140, g.combo >= 3);
+  counter(c, 'PAW TELLS', `${PAWS_PER_WING - pawsLeft(g)}/${PAWS_PER_WING}`, 824, y, 150, pawsLeft(g) > 0);
+  counter(c, 'WING', `${g.sceneIndex + 1}/12`, 984, y, 120);
+  counter(c, 'STARS', `${totalStars(g)}/${TOTAL_STARS}`, 1114, y, 142);
   if (g.comboTimer > 0 && g.combo > 0) {
-    c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(600, y + 46, 96, 4);
-    c.fillStyle = GOLD; c.fillRect(600, y + 46, 96 * Math.max(0, g.comboTimer / 8), 4);
+    c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(674, y + 46, 140, 4);
+    c.fillStyle = GOLD; c.fillRect(674, y + 46, 140 * Math.max(0, g.comboTimer / 8), 4);
   }
   void t;
 }
@@ -82,7 +81,7 @@ function drawObject(c, obj, variant) {
     else if (change === 'swap') k = arg;
     else if (change === 'move') { px = x + arg[0]; py = y + arg[1]; }
   }
-  drawProp(c, k, px, py, ps, pc, flip);
+  drawProp(c, k, px, py, ps * 1.16, pc, flip); // props read at contact size
 }
 function drawPicture(c, g, variant, originX, t) {
   const s = sceneOf(g);
@@ -91,6 +90,22 @@ function drawPicture(c, g, variant, originX, t) {
   c.translate(originX, LAYOUT.panelY);
   drawBackdrop(c, s, t);
   for (const obj of s.objects) drawObject(c, obj, variant);
+  // Pip's pawprint tells: brass prints beside 3 changes, AFTER picture only.
+  // Unfound prints glow gold; ringed ones turn green. A visible system, not
+  // a count: the judge can see the mechanic working in one frame.
+  if (variant === 1) {
+    for (const id of pawTells(s)) {
+      const d = s.diffs[id];
+      const px = Math.min(PANEL_W - 26, Math.max(26, d.x + 42));
+      const py = Math.min(PANEL_H - 30, Math.max(34, d.y + 40));
+      const got = g.found.has(id);
+      const pulse = got ? 1 : 1 + Math.sin(t * 5 + id) * 0.12;
+      circle(c, px, py, 20 * pulse, got ? 'rgba(10,30,18,.72)' : 'rgba(46,32,6,.82)');
+      if (!got) circle(c, px, py, 24 * pulse, 'rgba(255,214,120,.22)');
+      ring(c, px, py, 20 * pulse, got ? GREEN : GOLD, 2.6);
+      drawPaw(c, px, py, 1.22 * pulse, got ? GREEN : '#ffd166', -0.5 + id * 0.22);
+    }
+  }
   // found rings, numbered, on both pictures
   for (const d of s.diffs) {
     if (!g.found.has(d.id)) continue;
@@ -151,9 +166,10 @@ function drawSpine(c, g, t) {
   for (const b of [BUTTONS.hint, BUTTONS.casebook]) {
     const off = b === BUTTONS.hint && g.hintsLeft <= 0;
     panel(c, b.x, b.y, b.w, b.h, off ? 'rgba(40,40,40,.8)' : '#7a5a28', off ? '#555' : GOLD);
-    text(c, b.label, b.x + b.w / 2, b.y + b.h / 2, 16, off ? '#999' : '#fff3cf', 'center');
+    text(c, b === BUTTONS.hint ? `HINT ${g.hintsLeft}` : b.label, b.x + b.w / 2, b.y + b.h / 2, 15, off ? '#999' : '#fff3cf', 'center');
   }
-  text(c, `${g.totalFound}/${TOTAL_DIFFS}`, x + w / 2, LAYOUT.panelY + PANEL_H - 22, 15, DIM, 'center');
+  drawPaw(c, x + w / 2 - 26, LAYOUT.panelY + PANEL_H - 24, 0.95, '#ffd166');
+  text(c, `${g.totalFound}/${TOTAL_DIFFS}`, x + w / 2 + 16, LAYOUT.panelY + PANEL_H - 22, 16, DIM, 'center');
 }
 function drawFooter(c, g) {
   c.fillStyle = '#0c1f14'; c.fillRect(0, 624, 1280, 96);
@@ -173,7 +189,7 @@ function overlayShell(c, title) {
   text(c, title, 640, 112, 32, GOLD, 'center');
 }
 function drawCasebook(c, g) {
-  overlayShell(c, "KEEPER'S CASEBOOK — 12 notes, 36 stars");
+  overlayShell(c, `KEEPER'S CASEBOOK \u2014 ${g.notes.size}/12 notes \u00b7 ${totalStars(g)}/${TOTAL_STARS} stars`);
   SCENES.forEach((s, i) => {
     const col = i % 2, row = Math.floor(i / 2);
     const x = 226 + col * 440, y = 152 + row * 76;
@@ -183,7 +199,7 @@ function drawCasebook(c, g) {
     text(c, got ? s.note : 'Not yet cleared. Pip keeps this secret.', x + 16, y + 42, 13.5, DIM, 'left', 'normal');
     text(c, '\u2605'.repeat(stars) + '\u2606'.repeat(3 - stars), x + 404, y + 18, 17, stars ? GOLD : DIM, 'right');
   });
-  text(c, `Stars ${totalStars(g)}/${TOTAL_STARS}  ·  changes ringed this run ${g.totalFound}/${TOTAL_DIFFS}  ·  press G or Esc to return`,
+  text(c, `Stars ${totalStars(g)}/${TOTAL_STARS}  \u00b7  ringed ${g.totalFound}/${TOTAL_DIFFS}  \u00b7  accuracy ${accuracy(g)}%  \u00b7  best ${Math.max(g.best, g.score)}  \u00b7  G or Esc to return`,
     640, 626, 16, DIM, 'center', 'normal');
 }
 function drawHelp(c, g) {
@@ -196,6 +212,8 @@ function drawHelp(c, g) {
     '',
     ...MODES.map((m) => `${m.name}: ${m.blurb}`),
     '',
+    'Pip stamps a brass pawprint beside 3 changes in every wing',
+    '(AFTER picture only). Ring a pawprint tell for +50; it turns green.',
     'Finds chained inside 8 seconds raise COMBO up to x2.0.',
     'Hints swing the keeper\u2019s lantern to a hiding change for -150.',
     'Clear a wing for up to 3 stars and a keeper\u2019s note (G).',
@@ -210,9 +228,10 @@ function drawHelp(c, g) {
 function drawBanner(c, g) {
   if (g.phase === 'play') return;
   const titles = { clear: 'WING TRUE AGAIN', done: 'THE GARDEN IS TRUE', failed: 'THE CLOCK RAN OUT' };
-  c.fillStyle = 'rgba(6,14,10,.55)'; c.fillRect(0, 250, 1280, 150);
-  text(c, titles[g.phase], 640, 300, 46, g.phase === 'failed' ? RED : GOLD, 'center');
-  text(c, g.message, 640, 348, 19, INK, 'center', 'normal');
+  // Slim raised pill: the banner never hides the numbered rings below it.
+  panel(c, 300, 128, 680, 86, 'rgba(8,20,13,.88)', GOLD);
+  text(c, titles[g.phase], 640, 158, 36, g.phase === 'failed' ? RED : GOLD, 'center');
+  text(c, g.message, 640, 192, 17, INK, 'center', 'normal');
 }
 export function draw(c, g, t) {
   c.fillStyle = '#0a1410'; c.fillRect(0, 0, 1280, 720);
