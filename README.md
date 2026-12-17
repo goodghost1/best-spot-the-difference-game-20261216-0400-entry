@@ -26,7 +26,8 @@ only, 36 tells in all) — ring a pawprint tell for a +50 bonus and the print
 turns green, while the PAW TELLS counter tracks how many he has given away. Clearing a wing earns up to 3 stars (**36 in all**)
 and unlocks one of **12 keeper's notes** in the casebook (G). Your best score
 is kept between visits. Every wing is dressed with a seeded ambient layer —
-glass arches, festoon lights, vines, fireflies, a flower bed — identical in
+glass arches, a rose window, brass standpipes, hanging planters, festoon
+lights, vines, fireflies, flower drifts and a flower bed — identical in
 both pictures, so the hunt stays fair while the garden glows.
 
 ## Play
@@ -60,6 +61,7 @@ Arrows + Enter hunt by keyboard, Tab switches the picture your cursor rings.
 Screenshots are staged by the game's own autopilot (`?shot=cover` and
 friends) and rendered in headless Chromium at 1280x720; each shows the two
 pictures side by side, numbered rings on found differences, several still
-unfound, and the FOUND / REMAINING / SCORE / TIME / HINTS / COMBO counters.
+unfound, and the FOUND / REMAINING / SCORE / TIME / COMBO / PAW TELLS / ACCURACY / STARS
+counters, with HINTS on the centre spine.
 Wing, difference, mode, note and star counts are verified from the code
 itself (12 wings x 10 = 120, 3 modes, 12 notes, 36 stars).

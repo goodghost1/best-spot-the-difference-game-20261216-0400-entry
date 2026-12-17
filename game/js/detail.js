@@ -157,8 +157,8 @@ function stringLights(c, scene) {
       const t = i / 12, x = -6 + t * (PANEL_W + 12);
       const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0;
       const col = cols[(i + scene.index) % cols.length];
-      circle(c, x, y + 9, 9, col + '33');
-      circle(c, x, y + 9, 4.2, col);
+      circle(c, x, y + 9, 13, col + '33');
+      circle(c, x, y + 9, 5.6, col);
       circle(c, x - 1.4, y + 7.4, 1.4, 'rgba(255,255,255,.85)');
     }
   }
@@ -193,7 +193,57 @@ function midground(c, scene, t) {
   // cones, mushroom clusters, butterflies and a stone path. This is the
   // zone the first screenshots left empty; now every band carries a system.
   c.save();
-  c.strokeStyle = 'rgba(176,138,62,.16)'; c.lineWidth = 2;
+  // Grand rose window filling the centre void: brass ring, twelve glass
+  // petals in the wing accent, a gear hub. Behind every object, identical
+  // in both pictures, so the middle band reads as architecture, not air.
+  {
+    const cx = PANEL_W / 2, cy = 232;
+    const glow = c.createRadialGradient(cx, cy, 10, cx, cy, 128);
+    glow.addColorStop(0, 'rgba(255,233,168,.20)'); glow.addColorStop(1, 'rgba(255,233,168,0)');
+    circle(c, cx, cy, 128, glow);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + scene.index * 0.13;
+      c.save(); c.translate(cx, cy); c.rotate(a);
+      c.beginPath(); c.ellipse(58, 0, 40, 17, 0, 0, Math.PI * 2);
+      c.fillStyle = i % 2 ? 'rgba(255,209,102,.16)' : 'rgba(127,224,195,.15)'; c.fill();
+      c.strokeStyle = 'rgba(232,184,75,.38)'; c.lineWidth = 2; c.stroke();
+      c.restore();
+    }
+    ring(c, cx, cy, 96, 'rgba(232,184,75,.42)', 4);
+    ring(c, cx, cy, 82, 'rgba(232,184,75,.25)', 2);
+    drawGear(c, cx, cy, 1.15, 'rgba(176,138,62,.38)', 10, scene.index * 0.4);
+    circle(c, cx, cy, 9, 'rgba(255,233,168,.75)');
+  }
+  // Brass standpipes with valve wheels running up both thirds, and a
+  // hanging planter rail: pots, trailing leaves and blooms across the top.
+  for (const x of [140, 420]) {
+    c.strokeStyle = 'rgba(176,138,62,.34)'; c.lineWidth = 7; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, 118); c.lineTo(x, 446); c.stroke();
+    c.strokeStyle = 'rgba(255,233,168,.28)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x - 2, 118); c.lineTo(x - 2, 446); c.stroke();
+    for (const y of [176, 300, 410]) drawGear(c, x, y, 0.62, 'rgba(201,151,63,.5)', 8, y * 0.01);
+  }
+  c.strokeStyle = 'rgba(122,90,40,.75)'; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(8, 128); c.lineTo(PANEL_W - 8, 128); c.stroke();
+  scatter(scene.seed + 107, 7, (rnd, i) => {
+    const x = 44 + i * 79 + rnd() * 14, y = 150 + rnd() * 12;
+    c.strokeStyle = 'rgba(90,67,34,.85)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x, 128); c.lineTo(x, y - 14); c.stroke();
+    c.fillStyle = 'rgba(146,90,44,.95)';
+    c.beginPath(); c.moveTo(x - 17, y - 14); c.lineTo(x + 17, y - 14);
+    c.lineTo(x + 11, y + 12); c.lineTo(x - 11, y + 12); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(232,184,75,.8)'; c.fillRect(x - 17, y - 17, 34, 5);
+    for (let j = 0; j < 7; j++) {
+      const a = (j / 7) * Math.PI * 2;
+      c.beginPath();
+      c.ellipse(x + Math.cos(a) * 15, y - 22 + Math.sin(a) * 7, 10, 4.6, a, 0, Math.PI * 2);
+      c.fillStyle = j % 2 ? 'rgba(63,158,99,.9)' : 'rgba(38,110,66,.9)'; c.fill();
+    }
+    circle(c, x, y - 26, 5.5, ['#ff8fab', '#ffd166', '#c77dff'][i % 3]);
+    circle(c, x - 13, y - 18, 4, ['#ffd166', '#7fe0c3', '#ff8fab'][i % 3]);
+    circle(c, x + 13, y - 18, 4, ['#7fe0c3', '#ff8fab', '#ffd166'][i % 3]);
+  });
+  c.strokeStyle = 'rgba(176,138,62,.22)'; c.lineWidth = 2;
   for (let x = -PANEL_H; x < PANEL_W; x += 46) {
     c.beginPath(); c.moveTo(x, 150); c.lineTo(x + 190, 340); c.stroke();
     c.beginPath(); c.moveTo(x + 190, 150); c.lineTo(x, 340); c.stroke();
@@ -204,9 +254,22 @@ function midground(c, scene, t) {
     circle(c, x, 322 + ((x * 13) % 9), r, 'rgba(20,64,38,.62)');
     circle(c, x - 8, 308 + ((x * 7) % 8), r * 0.62, 'rgba(31,92,52,.55)');
   }
-  scatter(scene.seed + 83, 64, (rnd) => {
-    const x = rnd() * PANEL_W, y = 292 + rnd() * 58;
-    circle(c, x, y, 2.4 + rnd() * 2.4, ['rgba(255,143,171,.75)','rgba(255,209,102,.75)','rgba(199,125,255,.7)'][Math.floor(rnd()*3)]);
+  scatter(scene.seed + 83, 84, (rnd) => {
+    const x = rnd() * PANEL_W, y = 288 + rnd() * 64;
+    const r = 3.4 + rnd() * 3.6;
+    circle(c, x, y, r, ['rgba(255,143,171,.85)','rgba(255,209,102,.85)','rgba(199,125,255,.8)'][Math.floor(rnd()*3)]);
+    circle(c, x, y, r * 0.42, 'rgba(255,246,214,.9)');
+  });
+  // flower drifts in the lower middle, between hedge and planter row
+  scatter(scene.seed + 113, 46, (rnd) => {
+    const x = 18 + rnd() * (PANEL_W - 36), y = 382 + rnd() * 52;
+    const r = 4.5 + rnd() * 4.5;
+    const col = ['rgba(255,143,171,.8)','rgba(255,209,102,.8)','rgba(255,255,255,.75)','rgba(127,224,195,.7)'][Math.floor(rnd()*4)];
+    for (let p = 0; p < 5; p++) {
+      const a = (p / 5) * Math.PI * 2;
+      circle(c, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, r * 0.72, col);
+    }
+    circle(c, x, y, r * 0.45, 'rgba(255,233,168,.95)');
   });
   scatter(scene.seed + 89, 90, (rnd) => {
     c.beginPath(); c.ellipse(rnd() * PANEL_W, 288 + rnd() * 66, 6 + rnd() * 6, 3, rnd() * 3, 0, Math.PI * 2);
@@ -216,13 +279,13 @@ function midground(c, scene, t) {
   for (const [x, y, col] of [[92, 196, '#ffd166'], [280, 176, '#ff8fab'], [468, 196, '#7fe0c3']]) {
     c.strokeStyle = 'rgba(90,67,34,.8)'; c.lineWidth = 2.4;
     c.beginPath(); c.moveTo(x, 96); c.lineTo(x, y - 34); c.stroke();
-    drawLantern(c, x, y, 0.92, col, true);
+    drawLantern(c, x, y, 1.1, col, true);
   }
   // brass gear train running behind the hedge, teeth meshing
   let gx = 44;
   for (let i = 0; i < 7; i++) {
-    const s = i % 2 ? 1.05 : 1.45;
-    drawGear(c, gx, 262 + (i % 2) * 16, s, 'rgba(176,138,62,.42)', 9, i * 0.35 + scene.index);
+    const s = i % 2 ? 1.25 : 1.7;
+    drawGear(c, gx, 262 + (i % 2) * 16, s, 'rgba(176,138,62,.55)', 9, i * 0.35 + scene.index);
     gx += i % 2 ? 66 : 84;
   }
   c.strokeStyle = 'rgba(176,138,62,.35)'; c.lineWidth = 4;
@@ -249,15 +312,15 @@ function midground(c, scene, t) {
     c.strokeStyle = 'rgba(246,236,212,.22)'; c.lineWidth = 1.6; c.stroke();
   }
   // butterflies drifting through the middle band (same phase both pictures)
-  scatter(scene.seed + 101, 9, (rnd, i) => {
+  scatter(scene.seed + 101, 13, (rnd, i) => {
     const bx = 40 + rnd() * (PANEL_W - 80), by = 200 + rnd() * 150;
     const x = bx + Math.sin(t * 0.9 + i * 2.1) * 10, y = by + Math.cos(t * 1.2 + i * 1.6) * 7;
     const flap = 0.55 + Math.abs(Math.sin(t * 7 + i)) * 0.6;
     const col = ['rgba(255,143,171,.9)','rgba(142,202,230,.9)','rgba(255,209,102,.9)'][i % 3];
     for (const dir of [-1, 1]) {
-      c.beginPath(); c.ellipse(x + dir * 7 * flap, y - 2, 8 * flap, 5, dir * -0.5, 0, Math.PI * 2);
+      c.beginPath(); c.ellipse(x + dir * 9 * flap, y - 3, 11 * flap, 6.5, dir * -0.5, 0, Math.PI * 2);
       c.fillStyle = col; c.fill();
-      c.beginPath(); c.ellipse(x + dir * 6 * flap, y + 4, 6 * flap, 4, dir * 0.5, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(x + dir * 8 * flap, y + 5, 8 * flap, 5, dir * 0.5, 0, Math.PI * 2); c.fill();
     }
     c.strokeStyle = 'rgba(20,16,8,.9)'; c.lineWidth = 2.4; c.lineCap = 'round';
     c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x, y + 7); c.stroke();

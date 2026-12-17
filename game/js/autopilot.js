@@ -24,13 +24,15 @@ export function applyShot(g, shot) {
     // Finale wing, BLITZ, 7/10 found, REMAINING 3, hint ring live.
     stage(g, 11, 1, [0, 1, 2, 3, 4, 5, 6], {
       timeLeft: 47, hintsLeft: 1, hintDiff: 7, hintTimer: 4,
-      message: 'Mushroom turned gold. +410 \u00b7 PAWPRINT TELL +50 \u00b7 COMBO x1.4 \u2014 3 to go.',
+      // Bird (id 5) is a pawprint tell: 100 x2 BLITZ x1.4 combo + 50 = 330.
+      message: 'Finale bird turned around. +330 \u00b7 PAWPRINT TELL +50 \u00b7 COMBO x1.4 \u2014 3 to go.',
     });
   } else if (shot === 'maze') {
     // Rose Maze, HARDCORE, 5/10 found, clock pressure visible.
     stage(g, 6, 2, [0, 2, 4, 5, 7], {
-      timeLeft: 38, hintsLeft: 0,
-      message: 'Violet rose bloomed bigger. +450 \u00b7 COMBO x1.5 \u2014 5 to go.',
+      // Gear (id 7) is a pawprint tell: 100 x3 HARDCORE x1.5 combo + 50 = 500.
+      timeLeft: 38, hintsLeft: 0, combo: 5,
+      message: 'A gear appeared in the hedge. +500 \u00b7 PAWPRINT TELL +50 \u00b7 COMBO x1.5 \u2014 5 to go.',
     });
   } else if (shot === 'casebook') {
     // Densest end state: garden true, every note read, 36/36 stars, 120/120.

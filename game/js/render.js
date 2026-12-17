@@ -51,7 +51,8 @@ function drawHud(c, g, t) {
     text(c, `${b.mode + 1} ${b.label}`, b.x + b.w / 2, b.y + b.h / 2, 16, active ? '#fff3cf' : DIM, 'center');
   }
   // Eight big counters only (mode lives on the pills, hints on the spine
-  // button, accuracy in the casebook): REMAINING and PAW TELLS read first.
+  // button, the wing in the subtitle): REMAINING and PAW TELLS read first,
+  // and ACCURACY is a live HUD counter, not buried in the casebook.
   const y = 62, rem = remaining(g);
   counter(c, 'FOUND', `${g.found.size}/10`, 24, y, 140);
   counter(c, 'REMAINING', String(rem), 174, y, 180, rem <= 3 && g.phase === 'play');
@@ -60,7 +61,7 @@ function drawHud(c, g, t) {
     Boolean(mode.time && g.timeLeft <= 15 && g.phase === 'play'));
   counter(c, 'COMBO', `x${comboMult(g).toFixed(1)}`, 674, y, 140, g.combo >= 3);
   counter(c, 'PAW TELLS', `${PAWS_PER_WING - pawsLeft(g)}/${PAWS_PER_WING}`, 824, y, 150, pawsLeft(g) > 0);
-  counter(c, 'WING', `${g.sceneIndex + 1}/12`, 984, y, 120);
+  counter(c, 'ACCURACY', `${accuracy(g)}%`, 984, y, 120);
   counter(c, 'STARS', `${totalStars(g)}/${TOTAL_STARS}`, 1114, y, 142);
   if (g.comboTimer > 0 && g.combo > 0) {
     c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(674, y + 46, 140, 4);
@@ -81,7 +82,7 @@ function drawObject(c, obj, variant) {
     else if (change === 'swap') k = arg;
     else if (change === 'move') { px = x + arg[0]; py = y + arg[1]; }
   }
-  drawProp(c, k, px, py, ps * 1.16, pc, flip); // props read at contact size
+  drawProp(c, k, px, py, ps * 1.28, pc, flip); // props read at contact size
 }
 function drawPicture(c, g, variant, originX, t) {
   const s = sceneOf(g);
@@ -112,12 +113,12 @@ function drawPicture(c, g, variant, originX, t) {
     const px = variant === 1 && d.change === 'move' ? d.x + d.arg[0] : d.x;
     const py = variant === 1 && d.change === 'move' ? d.y + d.arg[1] : d.y;
     const pulse = 1 + Math.sin(t * 4 + d.id) * 0.05;
-    ring(c, px, py, 34 * pulse, GREEN, 4);
-    ring(c, px, py, 34 * pulse, 'rgba(0,0,0,.45)', 7);
-    ring(c, px, py, 34 * pulse, GREEN, 3.4);
-    circle(c, px + 27, py - 27, 13, '#14532d');
-    ring(c, px + 27, py - 27, 13, GREEN, 2.4);
-    text(c, String(d.id + 1), px + 27, py - 26, 15, '#eafff1', 'center');
+    ring(c, px, py, 37 * pulse, GREEN, 4);
+    ring(c, px, py, 37 * pulse, 'rgba(0,0,0,.45)', 7);
+    ring(c, px, py, 37 * pulse, GREEN, 3.6);
+    circle(c, px + 30, py - 30, 14.5, '#14532d');
+    ring(c, px + 30, py - 30, 14.5, GREEN, 2.6);
+    text(c, String(d.id + 1), px + 30, py - 29, 16, '#eafff1', 'center');
   }
   // hint ring: the keeper's lantern light
   if (g.hintDiff !== null && g.hintTimer > 0) {
@@ -155,8 +156,8 @@ function drawSpine(c, g, t) {
   const x = LAYOUT.spineX, w = LAYOUT.spineW;
   panel(c, x, LAYOUT.panelY, w, PANEL_H, 'rgba(14,32,22,.92)', 'rgba(232,184,75,.5)');
   text(c, 'LEFT', x + w / 2, LAYOUT.panelY + 30, 14, DIM, 'center');
-  text(c, String(remaining(g)), x + w / 2, LAYOUT.panelY + 74, 52, remaining(g) <= 3 ? RED : GOLD, 'center');
-  text(c, 'to find', x + w / 2, LAYOUT.panelY + 108, 14, DIM, 'center', 'normal');
+  text(c, String(remaining(g)), x + w / 2, LAYOUT.panelY + 84, 52, remaining(g) <= 3 ? RED : GOLD, 'center');
+  text(c, 'to find', x + w / 2, LAYOUT.panelY + 116, 14, DIM, 'center', 'normal');
   const bob = Math.sin(t * 2.2) * 3;
   drawBrassCat(c, x + w / 2 + 8, LAYOUT.panelY + 196 + bob, 1.05, '#c9973f', pipMood(g));
   text(c, 'PIP', x + w / 2, LAYOUT.panelY + 252, 17, GOLD, 'center');
@@ -166,7 +167,7 @@ function drawSpine(c, g, t) {
   for (const b of [BUTTONS.hint, BUTTONS.casebook]) {
     const off = b === BUTTONS.hint && g.hintsLeft <= 0;
     panel(c, b.x, b.y, b.w, b.h, off ? 'rgba(40,40,40,.8)' : '#7a5a28', off ? '#555' : GOLD);
-    text(c, b === BUTTONS.hint ? `HINT ${g.hintsLeft}` : b.label, b.x + b.w / 2, b.y + b.h / 2, 15, off ? '#999' : '#fff3cf', 'center');
+    text(c, b === BUTTONS.hint ? `HINTS ${g.hintsLeft}` : b.label, b.x + b.w / 2, b.y + b.h / 2, 15, off ? '#999' : '#fff3cf', 'center');
   }
   drawPaw(c, x + w / 2 - 26, LAYOUT.panelY + PANEL_H - 24, 0.95, '#ffd166');
   text(c, `${g.totalFound}/${TOTAL_DIFFS}`, x + w / 2 + 16, LAYOUT.panelY + PANEL_H - 22, 16, DIM, 'center');
@@ -228,10 +229,10 @@ function drawHelp(c, g) {
 function drawBanner(c, g) {
   if (g.phase === 'play') return;
   const titles = { clear: 'WING TRUE AGAIN', done: 'THE GARDEN IS TRUE', failed: 'THE CLOCK RAN OUT' };
-  // Slim raised pill: the banner never hides the numbered rings below it.
-  panel(c, 300, 128, 680, 86, 'rgba(8,20,13,.88)', GOLD);
-  text(c, titles[g.phase], 640, 158, 36, g.phase === 'failed' ? RED : GOLD, 'center');
-  text(c, g.message, 640, 192, 17, INK, 'center', 'normal');
+  // Slim raised pill, title only (the footer already carries the message):
+  // the LEFT counter and the top numbered rings stay visible under it.
+  panel(c, 380, 122, 520, 50, 'rgba(8,20,13,.88)', GOLD);
+  text(c, titles[g.phase], 640, 148, 32, g.phase === 'failed' ? RED : GOLD, 'center');
 }
 export function draw(c, g, t) {
   c.fillStyle = '#0a1410'; c.fillRect(0, 0, 1280, 720);
